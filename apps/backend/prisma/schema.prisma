@@ -1,0 +1,163 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  INVENTORY_MANAGER
+  VIEWER
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ItemStatus {
+  AVAILABLE
+  ASSIGNED
+  MAINTENANCE
+  RETIRED
+  LOST
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  RETURNED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  password     String
+  role         UserRole @default(VIEWER)
+
+  assignments  Assignment[] @relation("AssignedBy")
+  returns      Assignment[] @relation("ReturnedBy")
+  activities   ActivityLog[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Department {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  description String?
+
+  employees   Employee[]
+
+  createdAt   DateTime   @default(now())
+}
+
+model Employee {
+  id             String         @id @default(uuid())
+  employeeCode  String         @unique
+  name           String
+  email          String?        @unique
+  phone          String?
+  designation    String?
+  status         EmployeeStatus @default(ACTIVE)
+
+  departmentId   String
+  department     Department     @relation(fields: [departmentId], references: [id])
+
+  qrIdentifier   QRIdentifier?
+  assignments    Assignment[]
+
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model InventoryCategory {
+  id          String          @id @default(uuid())
+  name        String          @unique
+  description String?
+
+  items       InventoryItem[]
+
+  createdAt   DateTime        @default(now())
+}
+
+model InventoryItem {
+  id           String          @id @default(uuid())
+  itemCode     String          @unique
+  name         String
+  description  String?
+  serialNumber String?         @unique
+  brand        String?
+  model        String?
+  location     String?
+
+  status       ItemStatus      @default(AVAILABLE)
+
+  categoryId   String
+  category     InventoryCategory @relation(fields: [categoryId], references: [id])
+
+  assignments  Assignment[]
+
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model Assignment {
+  id             String           @id @default(uuid())
+
+  employeeId     String
+  employee       Employee         @relation(fields: [employeeId], references: [id])
+
+  itemId         String
+  item           InventoryItem    @relation(fields: [itemId], references: [id])
+
+  assignedById   String
+  assignedBy     User             @relation("AssignedBy", fields: [assignedById], references: [id])
+
+  returnedById   String?
+  returnedBy     User?            @relation("ReturnedBy", fields: [returnedById], references: [id])
+
+  status         AssignmentStatus @default(ACTIVE)
+
+  assignedAt     DateTime         @default(now())
+  returnedAt     DateTime?
+  notes          String?
+
+  createdAt      DateTime         @default(now())
+
+  @@index([employeeId])
+  @@index([itemId])
+  @@index([status])
+}
+
+model QRIdentifier {
+  id          String   @id @default(uuid())
+  token       String   @unique
+
+  employeeId  String   @unique
+  employee    Employee @relation(fields: [employeeId], references: [id])
+
+  createdAt   DateTime @default(now())
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+
+  action      String
+  description String?
+  entityType  String?
+  entityId    String?
+
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
