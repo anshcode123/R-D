@@ -6,12 +6,12 @@ const createEmployee = async (req, res, next) => {
 
     try {
 
-        const { name, departmentId } = req.body;
+        const { name } = req.body;
 
-        if (!name || !departmentId) {
+        if (!name) {
             return res.status(400).json({
                 success: false,
-                message: "Name and department are required"
+                message: "Name is required"
             });
         }
 

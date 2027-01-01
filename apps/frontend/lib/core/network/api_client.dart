@@ -9,7 +9,10 @@ class ApiClient {
 
   final TokenStorage tokenStorage;
 
-  ApiClient(this.tokenStorage) {
+  ApiClient(
+    this.tokenStorage, {
+    void Function()? onUnauthorized,
+  }) {
     dio = Dio(
       BaseOptions(
         baseUrl: AppConfig.baseUrl,
@@ -21,16 +24,12 @@ class ApiClient {
     );
 
     dio.interceptors.add(
-      ApiInterceptor(tokenStorage),
-    );
-
-    dio.interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        requestHeader: false,
+      ApiInterceptor(
+        tokenStorage,
+        onUnauthorized: onUnauthorized,
       ),
     );
+
   }
 
   Future<Response> get(

@@ -1,5 +1,16 @@
 const prisma = require("../../config/database");
 
+const getOrCreateResearchDepartment = async (tx = prisma) => {
+    return await tx.department.upsert({
+        where: { name: "R&D" },
+        update: {},
+        create: {
+            name: "R&D",
+            description: "Research and Development"
+        }
+    });
+};
+
 const generateEmployeeCode = async () => {
     const count = await prisma.employee.count();
 
@@ -13,6 +24,7 @@ const generateEmployeeCode = async () => {
 const createEmployee = async (data) => {
 
     const employeeCode = await generateEmployeeCode();
+    const department = await getOrCreateResearchDepartment();
 
     const employee = await prisma.employee.create({
         data: {
@@ -21,7 +33,7 @@ const createEmployee = async (data) => {
             email: data.email || null,
             phone: data.phone || null,
             designation: data.designation || null,
-            departmentId: data.departmentId
+            departmentId: department.id
         },
         include: {
             department: true

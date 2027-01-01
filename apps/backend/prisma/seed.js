@@ -18,6 +18,15 @@ async function main() {
         throw new Error("Admin password must be at least 8 characters");
     }
 
+    await prisma.department.upsert({
+        where: { name: "R&D" },
+        update: {},
+        create: {
+            name: "R&D",
+            description: "Research and Development"
+        }
+    });
+
     const existingAdmin = await prisma.user.findUnique({
         where: { email }
     });

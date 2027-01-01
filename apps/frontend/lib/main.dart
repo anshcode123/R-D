@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'core/network/api_connection_test_screen.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_controller.dart';
+import 'core/storage/token_storage.dart';
+import 'features/auth/auth_controller.dart';
+import 'features/auth/presentation/auth_gate.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -9,18 +12,50 @@ void main() {
   runApp(const RndInventoryApp());
 }
 
-class RndInventoryApp extends StatelessWidget {
+class RndInventoryApp extends StatefulWidget {
   const RndInventoryApp({super.key});
 
   @override
+  State<RndInventoryApp> createState() => _RndInventoryAppState();
+}
+
+class _RndInventoryAppState extends State<RndInventoryApp> {
+  late final TokenStorage _tokenStorage;
+  late final AuthController _authController;
+  late final ThemeController _themeController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tokenStorage = TokenStorage();
+    _authController = AuthController(_tokenStorage);
+    _themeController = ThemeController(_tokenStorage);
+    _themeController.restore();
+  }
+
+  @override
+  void dispose() {
+    _authController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'R&D Inventory Management',
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      home: const ApiConnectionTestScreen(),
+    return AnimatedBuilder(
+      animation: _themeController,
+      builder: (context, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'R&D Inventory Management',
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: _themeController.themeMode,
+          home: AuthGate(
+            authController: _authController,
+            themeController: _themeController,
+          ),
+        );
+      },
     );
   }
 }

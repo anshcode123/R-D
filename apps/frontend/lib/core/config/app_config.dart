@@ -6,6 +6,14 @@ class AppConfig {
   static const String appName = 'R&D Inventory Management';
 
   static String get baseUrl {
+    const apiBaseUrl = String.fromEnvironment(
+      'API_BASE_URL',
+      defaultValue: '',
+    );
+    if (apiBaseUrl.isNotEmpty) {
+      return apiBaseUrl;
+    }
+
     if (kIsWeb) {
       return 'http://localhost:1808/api';
     }
