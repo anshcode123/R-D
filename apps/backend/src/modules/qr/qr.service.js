@@ -1,6 +1,11 @@
 const crypto = require("crypto");
 const prisma = require("../../config/database");
 const QRCode = require("qrcode");
+const employeeService = require("../employees/employee.service");
+const {
+  createEmployeeQrUrl,
+  employeeQrBaseUrl
+} = require("../../config/app.config");
 
 // Generate unique employee QR identifier
 const generateEmployeeQR = async (employeeId) => {
@@ -63,10 +68,18 @@ const generateQRCodeImage = async (employeeId) => {
 
   // 1. Get employee QR identifier
   const qrIdentifier = await getEmployeeQR(employeeId);
+  const employee = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: { employeeCode: true }
+  });
+
+  if (!employee) {
+    throw new Error("EMPLOYEE_NOT_FOUND");
+  }
 
   // 2. Generate QR code image
   const qrImage = await QRCode.toDataURL(
-    qrIdentifier.token,
+    createEmployeeQrUrl(employee.employeeCode),
     {
       errorCorrectionLevel: "H",
       type: "image/png",
@@ -88,33 +101,38 @@ const generateQRCodeImage = async (employeeId) => {
 
 // Scan employee QR code
 const scanEmployeeQR = async (token) => {
-  // Validate token format
-  if (
-    !token ||
-    typeof token !== "string" ||
-    token.length !== 64 ||
-    !/^[a-f0-9]{64}$/i.test(token)
-  ) {
+  if (typeof token !== "string" || !token) {
     throw new Error("INVALID_QR_TOKEN");
   }
 
-  // Find QR identifier and associated employee
-  const qrIdentifier = await prisma.qRIdentifier.findUnique({
-    where: { token },
-    include: {
-      employee: {
-        include: {
-          department: true
+  let employee;
+
+  if (/^[a-f0-9]{64}$/i.test(token)) {
+    const qrIdentifier = await prisma.qRIdentifier.findUnique({
+      where: { token },
+      include: {
+        employee: {
+          include: {
+            department: true
+          }
         }
       }
-    }
-  });
+    });
 
-  if (!qrIdentifier) {
-    throw new Error("INVALID_QR_TOKEN");
+    employee = qrIdentifier?.employee;
+  } else {
+    const employeeCode = parseEmployeeQrUrl(token);
+    if (employeeCode) {
+      employee = await prisma.employee.findUnique({
+        where: { employeeCode },
+        include: { department: true }
+      });
+    }
   }
 
-  const employee = qrIdentifier.employee;
+  if (!employee) {
+    throw new Error("INVALID_QR_TOKEN");
+  }
 
   // Block inactive employees
   if (employee.status !== "ACTIVE") {
@@ -128,6 +146,42 @@ const scanEmployeeQR = async (token) => {
 
   return inventory;
 };
+
+const parseEmployeeQrUrl = (value) => {
+  let scannedUrl;
+  let baseUrl;
+
+  try {
+    scannedUrl = new URL(value);
+    baseUrl = new URL(employeeQrBaseUrl);
+  } catch {
+    return null;
+  }
+
+  const employeePathPrefix =
+    `${baseUrl.pathname.replace(/\/+$/, "")}/employee/`;
+  if (
+    scannedUrl.origin !== baseUrl.origin ||
+    !scannedUrl.pathname.startsWith(employeePathPrefix) ||
+    scannedUrl.search ||
+    scannedUrl.hash
+  ) {
+    return null;
+  }
+
+  const encodedEmployeeCode =
+    scannedUrl.pathname.slice(employeePathPrefix.length);
+  if (!encodedEmployeeCode || encodedEmployeeCode.includes("/")) {
+    return null;
+  }
+
+  try {
+    return decodeURIComponent(encodedEmployeeCode);
+  } catch {
+    return null;
+  }
+};
+
 module.exports = {
   generateEmployeeQR,
   getEmployeeQR,

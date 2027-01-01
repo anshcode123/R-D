@@ -9,10 +9,7 @@ import '../auth_controller.dart';
 class LoginScreen extends StatefulWidget {
   final AuthController authController;
 
-  const LoginScreen({
-    super.key,
-    required this.authController,
-  });
+  const LoginScreen({super.key, required this.authController});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -54,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
               if (!compact)
                 Expanded(
                   child: Container(
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     padding: const EdgeInsets.all(48),
                     child: Align(
                       alignment: Alignment.bottomLeft,
@@ -128,24 +125,27 @@ class _LoginScreenState extends State<LoginScreen> {
                                           .textTheme
                                           .bodyLarge
                                           ?.copyWith(
-                                            color: AppColors
-                                                .lightSecondaryText,
+                                            color: AppColors.lightSecondaryText,
                                           ),
                                     ),
                                     const SizedBox(height: 28),
                                     if (controller.errorMessage != null)
                                       Container(
-                                        margin:
-                                            const EdgeInsets.only(bottom: 16),
+                                        margin: const EdgeInsets.only(
+                                          bottom: 16,
+                                        ),
                                         padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
-                                          color: AppColors.danger
-                                              .withValues(alpha: 0.10),
-                                          borderRadius:
-                                              BorderRadius.circular(10),
+                                          color: AppColors.danger.withValues(
+                                            alpha: 0.10,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                           border: Border.all(
-                                            color: AppColors.danger
-                                                .withValues(alpha: 0.30),
+                                            color: AppColors.danger.withValues(
+                                              alpha: 0.30,
+                                            ),
                                           ),
                                         ),
                                         child: Row(
@@ -172,10 +172,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                       hint: 'name@example.com',
                                       controller: _emailController,
                                       prefixIcon: Icons.email_outlined,
-                                      keyboardType:
-                                          TextInputType.emailAddress,
-                                      textInputAction:
-                                          TextInputAction.next,
+                                      keyboardType: TextInputType.emailAddress,
+                                      textInputAction: TextInputAction.next,
                                       autofillHints: const [
                                         AutofillHints.username,
                                         AutofillHints.email,
@@ -200,8 +198,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       controller: _passwordController,
                                       prefixIcon: Icons.lock_outline,
                                       obscureText: _obscurePassword,
-                                      textInputAction:
-                                          TextInputAction.done,
+                                      textInputAction: TextInputAction.done,
                                       autofillHints: const [
                                         AutofillHints.password,
                                       ],
@@ -224,8 +221,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                       ),
                                       validator: (value) {
-                                        if (value == null ||
-                                            value.isEmpty) {
+                                        if (value == null || value.isEmpty) {
                                           return 'Password is required';
                                         }
                                         return null;
@@ -238,10 +234,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                         text: 'Sign in',
                                         icon: Icons.login,
                                         isLoading: controller.isLoading,
-                                        onPressed:
-                                            controller.isLoading
-                                                ? null
-                                                : _submit,
+                                        onPressed: controller.isLoading
+                                            ? null
+                                            : _submit,
                                       ),
                                     ),
                                   ],

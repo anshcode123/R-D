@@ -76,9 +76,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           Text(
             'Overview',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
@@ -92,10 +92,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (_error != null)
-            _DashboardError(
-              message: _error!,
-              onRetry: _load,
-            )
+            _DashboardError(message: _error!, onRetry: _load)
           else if (_data != null)
             _DashboardContent(
               data: _data!,
@@ -112,10 +109,7 @@ class _DashboardError extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _DashboardError({
-    required this.message,
-    required this.onRetry,
-  });
+  const _DashboardError({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +150,7 @@ class _DashboardContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = authController.currentUser;
+    final accentColor = Theme.of(context).colorScheme.primary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,7 +173,7 @@ class _DashboardContent extends StatelessWidget {
               title: 'Total inventory',
               value: data.inventoryCount,
               icon: Icons.inventory_2_outlined,
-              color: AppColors.primary,
+              color: accentColor,
             ),
             _StatCard(
               title: 'Available',
@@ -215,9 +210,7 @@ class _DashboardContent extends StatelessWidget {
             ),
             _SmallStatCard(
               title: 'Items not available',
-              value: data.maintenanceCount +
-                  data.retiredCount +
-                  data.lostCount,
+              value: data.maintenanceCount + data.retiredCount + data.lostCount,
               color: AppColors.danger,
             ),
           ],
@@ -226,24 +219,15 @@ class _DashboardContent extends StatelessWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 1000;
-            final left = Expanded(
-              child: _InventoryStatusCard(data: data),
-            );
+            final left = Expanded(child: _InventoryStatusCard(data: data));
             final right = Expanded(
-              child: _QuickActions(
-                user: user,
-                onNavigate: onNavigate,
-              ),
+              child: _QuickActions(user: user, onNavigate: onNavigate),
             );
 
             if (wide) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  left,
-                  const SizedBox(width: 16),
-                  right,
-                ],
+                children: [left, const SizedBox(width: 16), right],
               );
             }
 
@@ -251,10 +235,7 @@ class _DashboardContent extends StatelessWidget {
               children: [
                 _InventoryStatusCard(data: data),
                 const SizedBox(height: 16),
-                _QuickActions(
-                  user: user,
-                  onNavigate: onNavigate,
-                ),
+                _QuickActions(user: user, onNavigate: onNavigate),
               ],
             );
           },
@@ -263,19 +244,17 @@ class _DashboardContent extends StatelessWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 1000;
-            final assignments =
-                Expanded(child: _RecentAssignments(data.recentAssignments));
-            final activity =
-                Expanded(child: _RecentActivity(data.recentActivities));
+            final assignments = Expanded(
+              child: _RecentAssignments(data.recentAssignments),
+            );
+            final activity = Expanded(
+              child: _RecentActivity(data.recentActivities),
+            );
 
             if (wide) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  assignments,
-                  const SizedBox(width: 16),
-                  activity,
-                ],
+                children: [assignments, const SizedBox(width: 16), activity],
               );
             }
 
@@ -331,14 +310,10 @@ class _StatCard extends StatelessWidget {
                 Text(
                   '$value',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -374,16 +349,13 @@ class _SmallStatCard extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+            child: Text(title, style: Theme.of(context).textTheme.titleSmall),
           ),
           Text(
             '$value',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -394,9 +366,7 @@ class _SmallStatCard extends StatelessWidget {
 class _InventoryStatusCard extends StatelessWidget {
   final DashboardData data;
 
-  const _InventoryStatusCard({
-    required this.data,
-  });
+  const _InventoryStatusCard({required this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -415,17 +385,15 @@ class _InventoryStatusCard extends StatelessWidget {
         children: [
           Text(
             'Inventory status',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 18),
           for (final status in statuses) ...[
             Row(
               children: [
-                Expanded(
-                  child: Text(status.$1),
-                ),
+                Expanded(child: Text(status.$1)),
                 Text(
                   '${status.$2}',
                   style: const TextStyle(fontWeight: FontWeight.w700),
@@ -438,7 +406,9 @@ class _InventoryStatusCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 minHeight: 8,
                 value: status.$2 / total,
-                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                backgroundColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest,
                 color: status.$3,
               ),
             ),
@@ -454,15 +424,12 @@ class _QuickActions extends StatelessWidget {
   final AuthUser? user;
   final ValueChanged<AppDestination> onNavigate;
 
-  const _QuickActions({
-    required this.user,
-    required this.onNavigate,
-  });
+  const _QuickActions({required this.user, required this.onNavigate});
 
   @override
   Widget build(BuildContext context) {
-    final canManage = user != null &&
-        (user!.isAdmin || user!.isInventoryManager);
+    final canManage =
+        user != null && (user!.isAdmin || user!.isInventoryManager);
 
     return AppCard(
       child: Column(
@@ -470,9 +437,9 @@ class _QuickActions extends StatelessWidget {
         children: [
           Text(
             'Quick actions',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 14),
           if (canManage)
@@ -515,16 +482,17 @@ class _ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accentColor = Theme.of(context).colorScheme.primary;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Container(
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.10),
+          color: accentColor.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(icon, color: AppColors.primary, size: 20),
+        child: Icon(icon, color: accentColor, size: 20),
       ),
       title: Text(label),
       subtitle: Text(subtitle),
@@ -547,9 +515,9 @@ class _RecentAssignments extends StatelessWidget {
         children: [
           Text(
             'Recent assignments',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           if (assignments.isEmpty)
@@ -565,8 +533,7 @@ class _RecentAssignments extends StatelessWidget {
                   child: Icon(Icons.assignment_outlined, size: 20),
                 ),
                 title: Text(
-                  assignment.item?['name']?.toString() ??
-                      'Inventory item',
+                  assignment.item?['name']?.toString() ?? 'Inventory item',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -575,8 +542,10 @@ class _RecentAssignments extends StatelessWidget {
                   ' · ${_formatDate(assignment.assignedAt)}',
                 ),
                 trailing: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: assignment.status == 'ACTIVE'
                         ? AppColors.info.withValues(alpha: 0.12)
@@ -614,9 +583,9 @@ class _RecentActivity extends StatelessWidget {
         children: [
           Text(
             'Recent activity',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           if (activities.isEmpty)
@@ -660,9 +629,9 @@ class _EmployeeInventorySummary extends StatelessWidget {
         children: [
           Text(
             'Employee inventory summary',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           if (employees.isEmpty)
@@ -675,7 +644,9 @@ class _EmployeeInventorySummary extends StatelessWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
-                  child: Text(employee.name.isNotEmpty ? employee.name[0] : '?'),
+                  child: Text(
+                    employee.name.isNotEmpty ? employee.name[0] : '?',
+                  ),
                 ),
                 title: Text(employee.name),
                 trailing: Text(

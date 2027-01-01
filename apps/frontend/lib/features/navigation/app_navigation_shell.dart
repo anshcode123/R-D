@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_controller.dart';
 import '../auth/auth_controller.dart';
 import '../auth/models/auth_user.dart';
@@ -142,9 +141,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
   Widget build(BuildContext context) {
     final user = widget.authController.currentUser;
     if (user == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     final items = _visibleItems;
@@ -228,9 +225,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
   }
 
   String _titleFor(AppDestination destination) {
-    final item = _items.firstWhere(
-      (item) => item.destination == destination,
-    );
+    final item = _items.firstWhere((item) => item.destination == destination);
     return item.label;
   }
 }
@@ -253,14 +248,13 @@ class _DesktopSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final accentColor = theme.colorScheme.primary;
 
     return Container(
       width: 272,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        border: Border(
-          right: BorderSide(color: theme.dividerColor),
-        ),
+        border: Border(right: BorderSide(color: theme.dividerColor)),
       ),
       child: Column(
         children: [
@@ -272,7 +266,7 @@ class _DesktopSidebar extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: accentColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
@@ -291,10 +285,7 @@ class _DesktopSidebar extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      Text(
-                        'Management',
-                        style: theme.textTheme.bodySmall,
-                      ),
+                      Text('Management', style: theme.textTheme.bodySmall),
                     ],
                   ),
                 ),
@@ -323,11 +314,11 @@ class _DesktopSidebar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               leading: CircleAvatar(
-                backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+                backgroundColor: accentColor.withValues(alpha: 0.12),
                 child: Text(
                   user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: accentColor,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -368,6 +359,7 @@ class _MobileNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accentColor = Theme.of(context).colorScheme.primary;
     return SafeArea(
       child: Column(
         children: [
@@ -375,12 +367,9 @@ class _MobileNavigation extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const CircleAvatar(
-                  backgroundColor: AppColors.primary,
-                  child: Icon(
-                    Icons.inventory_2_outlined,
-                    color: Colors.white,
-                  ),
+                CircleAvatar(
+                  backgroundColor: accentColor,
+                  child: Icon(Icons.inventory_2_outlined, color: Colors.white),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -439,8 +428,9 @@ class _NavigationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accentColor = Theme.of(context).colorScheme.primary;
     final color = active
-        ? AppColors.primary
+        ? accentColor
         : Theme.of(context).textTheme.bodyMedium?.color;
 
     return Padding(
@@ -448,10 +438,8 @@ class _NavigationTile extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         selected: active,
-        selectedTileColor: AppColors.primary.withValues(alpha: 0.10),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        selectedTileColor: accentColor.withValues(alpha: 0.10),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         leading: Icon(item.icon, color: color),
         title: Text(
           item.label,
@@ -478,6 +466,7 @@ class _TopApplicationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accentColor = Theme.of(context).colorScheme.primary;
     return Container(
       height: 72,
       padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -491,9 +480,9 @@ class _TopApplicationBar extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const Spacer(),
           PopupMenuButton<String>(
@@ -530,11 +519,11 @@ class _TopApplicationBar extends StatelessWidget {
               if (value == 'logout') onLogout();
             },
             child: CircleAvatar(
-              backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+              backgroundColor: accentColor.withValues(alpha: 0.12),
               child: Text(
                 user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
-                style: const TextStyle(
-                  color: AppColors.primary,
+                style: TextStyle(
+                  color: accentColor,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -598,8 +587,9 @@ class _DestinationContent extends StatelessWidget {
       );
     }
 
-    final item = AppDestination.values
-        .firstWhere((value) => value == destination);
+    final item = AppDestination.values.firstWhere(
+      (value) => value == destination,
+    );
     final labels = {
       AppDestination.dashboard: 'Dashboard',
       AppDestination.employees: 'Employees',
@@ -624,8 +614,8 @@ class _DestinationContent extends StatelessWidget {
               Text(
                 labels[item]!,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 8),
               Text(

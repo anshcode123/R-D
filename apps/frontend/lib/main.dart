@@ -47,8 +47,8 @@ class _RndInventoryAppState extends State<RndInventoryApp> {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'R&D Inventory Management',
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          theme: AppTheme.lightThemeFor(_themeController.accentColor),
+          darkTheme: AppTheme.darkThemeFor(_themeController.accentColor),
           themeMode: _themeController.themeMode,
           home: AuthGate(
             authController: _authController,
